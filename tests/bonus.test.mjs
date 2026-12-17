@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PARAMS, calculate, fromGross, grossFromNet, annualTax, parseAmount, formatAmount,
-} from '../src/lib/payout.ts';
+} from '../src/lib/bonus.ts';
 
 const p = PARAMS[2026];
 const base = { avg: 1_950_000, dependants: 0, under40: true };

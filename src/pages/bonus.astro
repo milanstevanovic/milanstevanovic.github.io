@@ -1,8 +1,8 @@
 ---
 // Unlisted page: not in the nav or the sitemap, and marked noindex. See SECRET in src/site.ts.
-// All calculation is in src/lib/payout.ts. This file is only inputs and display.
+// All calculation is in src/lib/bonus.ts. This file is only inputs and display.
 import Base from '../layouts/Base.astro';
-import { CURRENT_YEAR } from '../lib/payout';
+import { CURRENT_YEAR } from '../lib/bonus';
 
 const duals = [
   { id: 'net', label: 'Redovna neto plata direktora (osnovna, mesečno)' },
@@ -138,8 +138,8 @@ const error = 'mt-1 text-sm text-red-700 dark:text-red-400';
 </Base>
 
 <script>
-  import { PARAMS, CURRENT_YEAR, calculate, parseAmount, formatAmount } from '../lib/payout';
-  import type { Breakdown } from '../lib/payout';
+  import { PARAMS, CURRENT_YEAR, calculate, parseAmount, formatAmount } from '../lib/bonus';
+  import type { Breakdown } from '../lib/bonus';
 
   type Currency = 'rsd' | 'eur';
   type DualId = 'net' | 'total';
