@@ -2,7 +2,7 @@
 
 export const SITE = {
   name: 'Milan Stevanović',
-  url: 'https://milan.bio',
+  url: 'https://milvent.rs',
   // Meta description for the home page and for pages without their own.
   description:
     'Dedicated engineering teams in Serbia and product & tech leadership for companies in the Netherlands, Europe and the US, through Milan Ventures.',

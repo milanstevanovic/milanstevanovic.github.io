@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://milan.bio/sitemap-index.xml
+Sitemap: https://milvent.rs/sitemap-index.xml

@@ -5,7 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://milan.bio',
+  site: 'https://milvent.rs',
   trailingSlash: 'always',
 
   // Old Hugo utility pages.

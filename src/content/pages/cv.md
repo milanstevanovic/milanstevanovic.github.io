@@ -11,7 +11,7 @@ draft: false
 Amsterdam, North Holland, Netherlands  
 [milan.stevanovic.nl@gmail.com](mailto:milan.stevanovic.nl@gmail.com)  
 [www.linkedin.com/in/mlstevanovic](https://www.linkedin.com/in/mlstevanovic)  
-[milan.bio](https://milan.bio) (Personal)
+[milvent.rs](https://milvent.rs) (Personal)
 
 ## Summary
 
