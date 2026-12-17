@@ -1,0 +1,395 @@
+---
+// Unlisted page: not in the nav or the sitemap, and marked noindex. See SECRET in src/site.ts.
+// All calculation is in src/lib/payout.ts. This file is only inputs and display.
+import Base from '../layouts/Base.astro';
+import { CURRENT_YEAR } from '../lib/payout';
+
+const duals = [
+  { id: 'net', label: 'Redovna neto plata direktora (osnovna, mesečno)' },
+  { id: 'total', label: 'Ukupno sa računa firme u decembru (plata i bonus zajedno)' },
+];
+
+const tables = [
+  { id: 'total', title: 'Ukupna decembarska isplata' },
+  { id: 'regular', title: 'Redovna plata direktora' },
+  { id: 'bonus', title: 'Bonus (sve preko redovne plate)' },
+];
+
+const input =
+  'w-full rounded-md border border-line bg-page px-3 py-2 text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-accent';
+const fieldLabel = 'block text-sm font-medium';
+const unit = 'mb-1 block text-xs text-muted';
+const error = 'mt-1 text-sm text-red-700 dark:text-red-400';
+---
+
+<Base
+  title="Kalkulator decembarske isplate"
+  description="Koliko od decembarske isplate ostaje direktoru, a koliko ide državi."
+  lang="sr-Latn"
+  unlisted
+>
+  <div class="mx-auto max-w-[35rem]">
+    <h1 class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">Kalkulator decembarske isplate</h1>
+    <p class="mt-2 text-sm text-muted">
+      Za direktora i vlasnika DOO koji sebi isplaćuje platu i bonus u istom mesecu. Parametri za {CURRENT_YEAR}. godinu.
+    </p>
+
+    <form id="calc" class="mt-6 space-y-5" novalidate>
+      {
+        duals.map(({ id, label }) => (
+          <fieldset data-dual={id}>
+            <legend class={fieldLabel}>{label}</legend>
+            <div class="mt-2 grid grid-cols-2 gap-3">
+              <label>
+                <span class={unit}>RSD</span>
+                <input class={input} type="text" inputmode="decimal" autocomplete="off" data-cur="rsd" />
+              </label>
+              <label>
+                <span class={unit}>EUR</span>
+                <input class={input} type="text" inputmode="decimal" autocomplete="off" data-cur="eur" />
+              </label>
+            </div>
+            <p class={error} data-error={id} role="alert" hidden />
+          </fieldset>
+        ))
+      }
+
+      <div>
+        <label class={fieldLabel} for="rate">Kurs (RSD za 1 EUR)</label>
+        <input class:list={[input, 'mt-2']} id="rate" type="text" inputmode="decimal" autocomplete="off" />
+        <p class={error} data-error="rate" role="alert" hidden></p>
+      </div>
+
+      <fieldset class="rounded-md border border-line p-4">
+        <legend class="px-1 text-sm font-medium">Godišnji porez na dohodak</legend>
+        <div class="space-y-4">
+          <div>
+            <label class={fieldLabel} for="avg">Prosečna godišnja zarada, RSD (procena)</label>
+            <input class:list={[input, 'mt-2']} id="avg" type="text" inputmode="decimal" autocomplete="off" />
+            <p class={error} data-error="avg" role="alert" hidden></p>
+          </div>
+          <div>
+            <label class={fieldLabel} for="dependants">Izdržavani članovi</label>
+            <input class:list={[input, 'mt-2']} id="dependants" type="text" inputmode="numeric" autocomplete="off" />
+            <p class={error} data-error="dependants" role="alert" hidden></p>
+          </div>
+          <label class="flex items-center gap-3 text-sm font-medium">
+            <input id="under40" type="checkbox" class="size-5 accent-accent" />
+            Mlađi od 40 godina na 31.12.
+          </label>
+        </div>
+      </fieldset>
+    </form>
+
+    <div id="results" class="mt-8 space-y-8" hidden>
+      <div class="grid grid-cols-2 gap-3">
+        {
+          ['net-rsd', 'net-eur', 'state-rsd', 'state-eur'].map((id) => (
+            <div class="rounded-md border border-line bg-surface p-3">
+              <p class="text-xs text-muted" data-tile-label={id} />
+              <p class="mt-1 text-xl font-bold tabular-nums sm:text-2xl" data-tile={id} />
+              <p class="mt-1 text-xs text-muted tabular-nums" data-tile-sub={id} />
+            </div>
+          ))
+        }
+      </div>
+
+      {
+        tables.map(({ id, title }) => (
+          <section>
+            <h2 class="text-lg font-semibold">{title}</h2>
+            <div data-table={id} />
+          </section>
+        ))
+      }
+      <p class="mt-3! text-sm text-muted" id="cap-note"></p>
+
+      <section>
+        <h2 class="text-lg font-semibold">Godišnji porez na dohodak</h2>
+        <div data-table="annual"></div>
+      </section>
+
+      <button
+        type="button"
+        id="share"
+        class="rounded-md border border-line px-4 py-2 text-sm font-medium hover:bg-surface focus:outline-none focus:ring-2 focus:ring-accent"
+      >
+        Kopiraj link sa ovim brojevima
+      </button>
+    </div>
+
+    <section class="mt-10 border-t border-line pt-6 text-sm text-muted">
+      <h2 class="font-semibold text-ink">Napomene</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
+        <li>
+          Rezultat je procena na osnovu objavljenih parametara, a ne poreski savet. Pre isplate proveri sa
+          knjigovođom.
+        </li>
+        <li>Prosečna godišnja zarada je procena dok se ne objavi zvanični podatak.</li>
+        <li>Procena godišnjeg poreza podrazumeva 11 redovnih plata i da nema drugih prihoda.</li>
+        <li>
+          Iznosi u EUR su po kursu koji si uneo. Kada neto menjaš u EUR u banci, kurs će biti drugačiji.
+        </li>
+        <li>Za bonus je potreban pravni osnov: odluka direktora ili odredba u ugovoru o radu.</li>
+        <li>Sve se računa u tvom pregledaču. Uneti brojevi se nigde ne šalju.</li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import { PARAMS, CURRENT_YEAR, calculate, parseAmount, formatAmount } from '../lib/payout';
+  import type { Breakdown } from '../lib/payout';
+
+  type Currency = 'rsd' | 'eur';
+  type DualId = 'net' | 'total';
+
+  const params = PARAMS[CURRENT_YEAR]!;
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+
+  const rateInput = $<HTMLInputElement>('#rate');
+  const avgInput = $<HTMLInputElement>('#avg');
+  const dependantsInput = $<HTMLInputElement>('#dependants');
+  const under40Input = $<HTMLInputElement>('#under40');
+  const results = $('#results');
+
+  // For each dual field, the currency the person typed in last is the source of truth.
+  const source: Record<DualId, Currency> = { net: 'rsd', total: 'eur' };
+  const dualInput = (id: DualId, cur: Currency) => $<HTMLInputElement>(`[data-dual="${id}"] [data-cur="${cur}"]`);
+  const show = (value: number, cur: Currency) => formatAmount(value, cur === 'eur' ? 2 : 0);
+
+  /** Fills the field the person did not type in, from the one they did. */
+  function syncDual(id: DualId) {
+    const from = source[id];
+    const to: Currency = from === 'rsd' ? 'eur' : 'rsd';
+    const value = parseAmount(dualInput(id, from).value);
+    const rate = parseAmount(rateInput.value);
+    const target = dualInput(id, to);
+    if (value === null || !rate) target.value = '';
+    else target.value = show(from === 'rsd' ? value / rate : value * rate, to);
+  }
+
+  /** Value of a dual field in RSD, or null when empty or not a number. */
+  function dualRsd(id: DualId, rate: number): number | null {
+    const value = parseAmount(dualInput(id, source[id]).value);
+    if (value === null) return null;
+    return source[id] === 'rsd' ? value : value * rate;
+  }
+
+  function setError(id: string, message: string) {
+    const el = $(`[data-error="${id}"]`);
+    el.textContent = message;
+    el.hidden = message === '';
+  }
+
+  const pct = (part: number, whole: number) => (whole > 0 ? formatAmount((part / whole) * 100, 1) + '%' : '');
+
+  const ROWS: [keyof Breakdown, string][] = [
+    ['b2', 'Trošak (bruto 2)'],
+    ['employer', 'Doprinosi poslodavca 15,15%'],
+    ['b1', 'Bruto 1'],
+    ['employee', 'Doprinosi zaposlenog 19,9%'],
+    ['tax', 'Porez na zarade 10%'],
+    ['net', 'Neto'],
+    ['state', 'Državi'],
+  ];
+
+  function table(rows: { label: string; sub?: string; rsd: number; strong?: boolean }[], rate: number) {
+    const body = rows
+      .map(
+        ({ label, sub, rsd, strong }) => `
+        <tr class="border-t border-line ${strong ? 'font-semibold' : ''}">
+          <th scope="row" class="py-2 pr-2 text-left font-[inherit]">
+            ${label}${sub ? `<span class="block text-xs font-normal text-muted">${sub}</span>` : ''}
+          </th>
+          <td class="py-2 pl-2 text-right align-top whitespace-nowrap">${formatAmount(rsd)}</td>
+          <td class="py-2 pl-2 text-right align-top whitespace-nowrap">${formatAmount(rsd / rate)}</td>
+        </tr>`,
+      )
+      .join('');
+    return `
+      <table class="mt-2 w-full text-sm tabular-nums">
+        <thead>
+          <tr class="text-xs text-muted">
+            <th class="py-1 pr-2 text-left font-normal"><span class="sr-only">Stavka</span></th>
+            <th class="py-1 pl-2 text-right font-normal">RSD</th>
+            <th class="py-1 pl-2 text-right font-normal">EUR</th>
+          </tr>
+        </thead>
+        <tbody>${body}</tbody>
+      </table>`;
+  }
+
+  const breakdownTable = (b: Breakdown, rate: number) =>
+    table(
+      ROWS.map(([key, label]) => ({
+        label,
+        sub: pct(b[key], b.b2),
+        rsd: b[key],
+        strong: key === 'net' || key === 'state',
+      })),
+      rate,
+    );
+
+  function tile(id: string, label: string, value: string, sub: string) {
+    $(`[data-tile-label="${id}"]`).textContent = label;
+    $(`[data-tile="${id}"]`).textContent = value;
+    $(`[data-tile-sub="${id}"]`).textContent = sub;
+  }
+
+  function render() {
+    const rate = parseAmount(rateInput.value);
+    const avg = parseAmount(avgInput.value);
+    const dependants = dependantsInput.value.trim() === '' ? 0 : parseAmount(dependantsInput.value);
+    const rateOk = rate !== null && rate > 0;
+    const avgOk = avg !== null && avg > 0;
+    const dependantsOk = dependants !== null && Number.isInteger(dependants);
+
+    setError('rate', rateOk ? '' : 'Unesi kurs veći od nule.');
+    setError('avg', avgOk ? '' : 'Unesi prosečnu zaradu veću od nule.');
+    setError('dependants', dependantsOk ? '' : 'Unesi ceo broj, 0 ili više.');
+    setError('net', '');
+    setError('total', '');
+
+    const netText = dualInput('net', source.net).value.trim();
+    const regularNet = rateOk ? (netText === '' ? 0 : dualRsd('net', rate)) : null;
+    const totalCost = rateOk ? dualRsd('total', rate) : null;
+    if (rateOk && regularNet === null) setError('net', 'Unesi iznos u RSD ili EUR, 0 ili više.');
+    if (rateOk && (totalCost === null || totalCost <= 0)) setError('total', 'Unesi iznos u RSD ili EUR.');
+
+    // Never leave results from earlier inputs on screen next to an error.
+    results.hidden = true;
+    if (!rateOk || !avgOk || !dependantsOk || regularNet === null || totalCost === null || totalCost <= 0) return;
+
+    const r = calculate({ regularNet, totalCost, avg, dependants, under40: under40Input.checked }, params);
+
+    // Half a dinar of slack, so a total typed as the rounded cost of the salary is not rejected.
+    if (totalCost < r.regular.b2 - 0.5) {
+      setError(
+        'total',
+        `Ukupan iznos je manji od troška redovne plate (${formatAmount(r.regular.b2)} RSD, ${formatAmount(r.regular.b2 / rate)} EUR). Povećaj ukupan iznos ili smanji platu.`,
+      );
+      return;
+    }
+    results.hidden = false;
+
+    const capSide = r.aboveCap ? 'iznad najviše osnovice' : 'ispod najviše osnovice';
+    tile('net-rsd', 'Tebi neto, RSD', formatAmount(r.total.net), `${pct(r.total.net, r.total.b2)} troška`);
+    tile('net-eur', 'Tebi neto, EUR', formatAmount(r.total.net / rate), capSide);
+    tile('state-rsd', 'Državi, RSD', formatAmount(r.total.state), `${pct(r.total.state, r.total.b2)} troška`);
+    tile('state-eur', 'Državi, EUR', formatAmount(r.total.state / rate), 'porez i doprinosi');
+
+    const hasBonus = r.bonus.b2 >= 0.5;
+    $('[data-table="total"]').innerHTML = breakdownTable(r.total, rate);
+    $('[data-table="regular"]').innerHTML = breakdownTable(r.regular, rate);
+    $('[data-table="bonus"]').innerHTML = hasBonus
+      ? breakdownTable(r.bonus, rate)
+      : '<p class="mt-2 text-sm text-muted">Nema bonusa.</p>';
+
+    const cap = formatAmount(params.cap);
+    $('#cap-note').textContent = r.aboveCap
+      ? `Ukupan bruto 1 je iznad najviše osnovice (${cap} RSD). Na deo preko osnovice ne plaćaju se doprinosi, samo porez od 10%, pa od bonusa ostaje veći procenat nego od redovne plate.`
+      : `Ukupan bruto 1 je ispod najviše osnovice (${cap} RSD). Doprinosi se plaćaju na ceo iznos, pa je bonus opterećen kao i redovna plata.`;
+
+    $('[data-table="annual"]').innerHTML = table(
+      [
+        { label: 'Neto prihod od zarade za godinu', sub: '11 redovnih plata i decembar', rsd: r.annual.netIncome },
+        { label: 'Neoporezivi iznos', rsd: r.annual.threshold },
+        { label: 'Dodatni godišnji porez zbog bonusa', sub: 'plaća se naredne godine', rsd: r.annual.extraTax },
+        {
+          label: 'Tebi neto posle svega',
+          sub: pct(r.annual.netAfter, r.total.b2),
+          rsd: r.annual.netAfter,
+          strong: true,
+        },
+        {
+          label: 'Državi posle svega',
+          sub: pct(r.annual.stateAfter, r.total.b2),
+          rsd: r.annual.stateAfter,
+          strong: true,
+        },
+      ],
+      rate,
+    );
+  }
+
+  // Wiring
+
+  for (const id of ['net', 'total'] as const) {
+    for (const cur of ['rsd', 'eur'] as const) {
+      const el = dualInput(id, cur);
+      el.addEventListener('input', () => {
+        source[id] = cur;
+        syncDual(id);
+        render();
+      });
+      // Tidy up what the person typed once they leave the field. The value does not change.
+      el.addEventListener('blur', () => {
+        const value = parseAmount(el.value);
+        if (source[id] === cur && value !== null) el.value = show(value, cur);
+      });
+    }
+  }
+
+  rateInput.addEventListener('input', () => {
+    syncDual('net');
+    syncDual('total');
+    render();
+  });
+  for (const el of [avgInput, dependantsInput, under40Input]) el.addEventListener('input', render);
+  avgInput.addEventListener('blur', () => {
+    const value = parseAmount(avgInput.value);
+    if (value !== null) avgInput.value = formatAmount(value);
+  });
+
+  // Start from the defaults, or from the numbers in a shared link.
+  // Link format: ?n=100000&nc=rsd&t=30000&tc=eur&k=116.5&a=1950000&d=0&u=1
+
+  const query = new URLSearchParams(location.search);
+  const num = (key: string, fallback: number) => {
+    const value = Number(query.get(key) ?? NaN);
+    return Number.isFinite(value) && value >= 0 ? value : fallback;
+  };
+  const cur = (key: string, fallback: Currency): Currency => {
+    const value = query.get(key);
+    return value === 'rsd' || value === 'eur' ? value : fallback;
+  };
+
+  source.net = cur('nc', 'rsd');
+  source.total = cur('tc', 'eur');
+  rateInput.value = formatAmount(num('k', params.defaultRate), 4).replace(/,?0+$/, '');
+  dualInput('net', source.net).value = show(num('n', 100_000), source.net);
+  dualInput('total', source.total).value = show(num('t', 30_000), source.total);
+  avgInput.value = formatAmount(num('a', params.avgAnnualSalary));
+  dependantsInput.value = String(Math.round(num('d', 0)));
+  under40Input.checked = query.get('u') !== '0';
+
+  syncDual('net');
+  syncDual('total');
+  render();
+
+  const shareButton = $<HTMLButtonElement>('#share');
+  shareButton.addEventListener('click', async () => {
+    const link = new URL(location.pathname, location.origin);
+    const set = (key: string, value: number | null) => link.searchParams.set(key, String(value ?? 0));
+    set('n', parseAmount(dualInput('net', source.net).value));
+    link.searchParams.set('nc', source.net);
+    set('t', parseAmount(dualInput('total', source.total).value));
+    link.searchParams.set('tc', source.total);
+    set('k', parseAmount(rateInput.value));
+    set('a', parseAmount(avgInput.value));
+    set('d', parseAmount(dependantsInput.value));
+    link.searchParams.set('u', under40Input.checked ? '1' : '0');
+
+    const label = shareButton.textContent;
+    try {
+      await navigator.clipboard.writeText(link.href);
+      shareButton.textContent = 'Link je kopiran';
+    } catch {
+      // No clipboard access: put the numbers in the address bar so the link can be copied by hand.
+      history.replaceState(null, '', link);
+      shareButton.textContent = 'Link je u adresnoj liniji';
+    }
+    setTimeout(() => (shareButton.textContent = label), 2000);
+  });
+</script>
