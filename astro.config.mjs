@@ -25,5 +25,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  integrations: [sitemap()],
+  // /bonus/ is unlisted: keep it out of the sitemap.
+  integrations: [sitemap({ filter: (page) => !page.endsWith('/bonus/') })],
 });

@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - name: Install
         run: npm ci
+      - name: Unit tests
+        run: npm test
       - name: Type and content check
         run: npx astro check
       - name: Build

@@ -11,6 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "test": "node --test tests/*.test.mjs",
     "check:urls": "bash scripts/check-urls.sh",
     "astro": "astro"
   },

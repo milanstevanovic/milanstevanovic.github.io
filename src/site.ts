@@ -53,4 +53,8 @@ export const FOOTER = {
   },
 };
 
+// Unlisted page: not in the nav or the sitemap. Opened by URL, by typing `word` anywhere on the
+// site, or by tapping the © in the footer five times.
+export const SECRET = { href: '/bonus/', word: 'bonus' };
+
 export const CONTACT_FORM_ACTION = 'https://formspree.io/f/mrgwdyqy';
